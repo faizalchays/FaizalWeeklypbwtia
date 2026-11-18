@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\BeritaController;
+use App\Http\Controllers\MahasiswaController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -44,3 +45,10 @@ Route::get('/contact', function () {
         'title' => 'contact',
     ]);
 })->name('contact');
+
+Route::get('/datamahasiswa', [MahasiswaController::class, 'index'])->name('datamhs');
+Route::get('/datamahasiswa/create', [MahasiswaController::class, 'create'])->name('datamhs.create');
+Route::post('/datamahasiswa', [MahasiswaController::class, 'store'])->name('datamhs.store');
+Route::get('/datamahasiswa/{mahasiswa}/edit', [MahasiswaController::class, 'edit'])->name('datamhs.edit');
+Route::put('/datamahasiswa/{mahasiswa}', [MahasiswaController::class, 'update'])->name('datamhs.update');
+Route::delete('/datamahasiswa/{mahasiswa}', [MahasiswaController::class, 'destroy'])->name('datamhs.destroy');
