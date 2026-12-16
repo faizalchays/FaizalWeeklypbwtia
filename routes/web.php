@@ -51,4 +51,9 @@ Route::get('/datamahasiswa/create', [MahasiswaController::class, 'create'])->nam
 Route::post('/datamahasiswa', [MahasiswaController::class, 'store'])->name('datamhs.store');
 Route::get('/datamahasiswa/{mahasiswa}/edit', [MahasiswaController::class, 'edit'])->name('datamhs.edit');
 Route::put('/datamahasiswa/{mahasiswa}', [MahasiswaController::class, 'update'])->name('datamhs.update');
-Route::delete('/datamahasiswa/{mahasiswa}', [MahasiswaController::class, 'destroy'])->name('datamhs.destroy');
+Route::delete('/deletedata/{mahasiswa}', [MahasiswaController::class, 'destroy'])->name('datamhs.destroy');
+Route::get('/tampildata/{id}', [MahasiswaController::class, 'getMahasiswa'])->name('tampildata');
+Route::get('/tambahmahasiswa', function () {
+    return view('layouts.tambahmahasiswa');
+});
+Route::post('/tambahmahasiswa', [MahasiswaController::class, 'store'])->name('tambahmahasiswa.store');

@@ -5,14 +5,62 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Edit Mahasiswa | PBW TIA</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            min-height: 100vh;
+            background: #fff;
+            color: #2c3e50;
+        }
+
+        .edit-card {
+            width: min(390px, calc(100% - 32px));
+            margin: 110px auto 40px;
+        }
+
+        .edit-card h1 {
+            margin-bottom: 18px;
+            font-size: 25px;
+            font-weight: 600;
+            text-align: center;
+        }
+
+        .student-form {
+            padding: 12px 16px 16px;
+            border: 1px solid #dbe1e6;
+            border-radius: 7px;
+        }
+
+        .student-form .mb-3 {
+            margin-bottom: 12px !important;
+        }
+
+        .student-form .form-label {
+            margin-bottom: 5px;
+            color: #7a8792;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .student-form .form-control {
+            min-height: 42px;
+            border: 1px solid #cfd6dc;
+            border-radius: 6px;
+            box-shadow: none;
+        }
+
+        .student-form .form-control:focus {
+            border-color: #86b7fe;
+            box-shadow: 0 0 0 2px rgba(13, 110, 253, 0.12);
+        }
+    </style>
 </head>
 <body>
     @include('navbackend')
 
-    <main class="container mt-5 pt-4">
+    <main class="edit-card">
         <h1>Edit Data Mahasiswa</h1>
 
-        <form action="{{ route('datamhs.update', $mahasiswa) }}" method="POST">
+        <form class="student-form" action="{{ route('datamhs.update', $mahasiswa) }}" method="POST">
             @csrf
             @method('PUT')
 
@@ -50,7 +98,7 @@
 
             <div class="mb-3">
                 <label for="nohp" class="form-label">No. HP</label>
-                <input id="nohp" name="nohp" type="number" min="1" step="1" value="{{ old('nohp', $mahasiswa->nohp) }}" class="form-control @error('nohp') is-invalid @enderror" required>
+                <input id="nohp" name="nohp" type="tel" inputmode="numeric" value="{{ old('nohp', $mahasiswa->nohp) }}" class="form-control @error('nohp') is-invalid @enderror" required>
                 @error('nohp')
                     <div class="invalid-feedback">{{ $message }}</div>
                 @enderror

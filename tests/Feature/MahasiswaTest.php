@@ -32,6 +32,38 @@ class MahasiswaTest extends TestCase
             ->assertSee(route('datamhs.store'), false);
     }
 
+    public function test_mahasiswa_table_uses_id_for_edit_and_delete_actions(): void
+    {
+        $mahasiswa = $this->createMahasiswa();
+
+        $this->get(route('datamhs'))
+            ->assertOk()
+            ->assertSee(route('datamhs.edit', $mahasiswa), false)
+            ->assertSee('action="'.route('datamhs.destroy', $mahasiswa->id).'"', false)
+            ->assertSee('name="_method" value="DELETE"', false)
+            ->assertSee("return confirm('Apakah Anda sudah yakin?')", false);
+    }
+
+    public function test_tampil_data_page_displays_mahasiswa_details(): void
+    {
+        $mahasiswa = $this->createMahasiswa();
+
+        $this->get(route('tampildata', $mahasiswa->id))
+            ->assertOk()
+            ->assertSee('Detail Data Mahasiswa')
+            ->assertSee('Ayu Pratama')
+            ->assertSee('10000001')
+            ->assertSee('ayu@example.test')
+            ->assertSee('70000000001')
+            ->assertSee('ayu.jpg');
+    }
+
+    public function test_tampil_data_page_returns_not_found_for_unknown_id(): void
+    {
+        $this->get(route('tampildata', 999999))
+            ->assertNotFound();
+    }
+
     public function test_valid_store_creates_mahasiswa_and_returns_to_table(): void
     {
         $data = [
@@ -39,7 +71,7 @@ class MahasiswaTest extends TestCase
             'nim' => 10000003,
             'prodi' => 'Teknologi Informasi',
             'email' => 'siti@example.test',
-            'nohp' => 70000000003,
+            'nohp' => '70000000003',
             'foto' => 'siti.jpg',
         ];
 
@@ -48,6 +80,40 @@ class MahasiswaTest extends TestCase
             ->assertSessionHas('status', 'Data mahasiswa berhasil ditambahkan.');
 
         $this->assertDatabaseHas('mahasiswas', $data);
+    }
+
+    public function test_store_preserves_leading_zero_in_phone_number(): void
+    {
+        $data = [
+            'name' => 'Siti Aminah',
+            'nim' => 10000003,
+            'prodi' => 'Teknologi Informasi',
+            'email' => 'siti@example.test',
+            'nohp' => '083157423336',
+            'foto' => 'siti.jpg',
+        ];
+
+        $this->post(route('datamhs.store'), $data)
+            ->assertRedirect(route('datamhs'));
+
+        $this->assertDatabaseHas('mahasiswas', [
+            'email' => 'siti@example.test',
+            'nohp' => '083157423336',
+        ]);
+    }
+
+    public function test_store_rejects_non_numeric_phone_number(): void
+    {
+        $this->post(route('datamhs.store'), [
+            'name' => 'Budi Pratama',
+            'nim' => 10000004,
+            'prodi' => 'Teknologi Informasi',
+            'email' => 'budi@example.test',
+            'nohp' => '08nomor',
+            'foto' => 'budi.jpg',
+        ])->assertSessionHasErrors('nohp');
+
+        $this->assertDatabaseCount('mahasiswas', 0);
     }
 
     public function test_store_rejects_email_used_by_another_mahasiswa(): void
@@ -60,7 +126,7 @@ class MahasiswaTest extends TestCase
                 'nim' => 10000002,
                 'prodi' => 'Teknologi Informasi',
                 'email' => $mahasiswa->email,
-                'nohp' => 70000000002,
+                'nohp' => '70000000002',
                 'foto' => 'budi.jpg',
             ])
             ->assertSessionHasErrors('email');
@@ -88,7 +154,7 @@ class MahasiswaTest extends TestCase
             'nim' => 10000001,
             'prodi' => 'Sistem Informasi',
             'email' => 'ayu@example.test',
-            'nohp' => 70000000001,
+            'nohp' => '083157423336',
             'foto' => 'ayu-updated.jpg',
         ];
 
@@ -101,6 +167,7 @@ class MahasiswaTest extends TestCase
             'name' => 'Ayu Updated',
             'prodi' => 'Sistem Informasi',
             'foto' => 'ayu-updated.jpg',
+            'nohp' => '083157423336',
         ]);
     }
 
@@ -111,7 +178,7 @@ class MahasiswaTest extends TestCase
             'name' => 'Budi Pratama',
             'nim' => 10000002,
             'email' => 'budi@example.test',
-            'nohp' => 70000000002,
+            'nohp' => '70000000002',
         ]);
 
         $this->put(route('datamhs.update', $anotherMahasiswa), [
@@ -133,13 +200,23 @@ class MahasiswaTest extends TestCase
     {
         $mahasiswa = $this->createMahasiswa();
 
-        $this->delete(route('datamhs.destroy', $mahasiswa))
+        $this->delete(route('datamhs.destroy', $mahasiswa->id))
             ->assertRedirect(route('datamhs'))
-            ->assertSessionHas('status', 'Data mahasiswa berhasil dihapus.');
+            ->assertSessionHas('status', 'Data berhasil dihapus.');
 
         $this->assertDatabaseMissing('mahasiswas', [
             'id' => $mahasiswa->id,
         ]);
+    }
+
+    public function test_get_request_does_not_delete_mahasiswa(): void
+    {
+        $mahasiswa = $this->createMahasiswa();
+
+        $this->get(route('datamhs.destroy', $mahasiswa->id))
+            ->assertMethodNotAllowed();
+
+        $this->assertModelExists($mahasiswa);
     }
 
     /**
@@ -152,7 +229,7 @@ class MahasiswaTest extends TestCase
             'nim' => 10000001,
             'prodi' => 'Teknologi Informasi',
             'email' => 'ayu@example.test',
-            'nohp' => 70000000001,
+            'nohp' => '70000000001',
             'foto' => 'ayu.jpg',
         ], $overrides));
     }

@@ -22,6 +22,13 @@ class MahasiswaController extends Controller
         return view('mahasiswa-create');
     }
 
+    public function getMahasiswa(int $id): View
+    {
+        $data = Mahasiswa::query()->findOrFail($id);
+
+        return view('tampilmahasiswa', compact('data'));
+    }
+
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate($this->validationRules());
@@ -58,8 +65,9 @@ class MahasiswaController extends Controller
             ],
             'nohp' => [
                 'required',
-                'integer',
-                'min:1',
+                'string',
+                'regex:/^[0-9]+$/',
+                'max:20',
                 Rule::unique('mahasiswas', 'nohp')->ignore($mahasiswa->getKey()),
             ],
             'foto' => ['required', 'string', 'max:255'],
@@ -78,7 +86,7 @@ class MahasiswaController extends Controller
 
         return redirect()
             ->route('datamhs')
-            ->with('status', 'Data mahasiswa berhasil dihapus.');
+            ->with('status', 'Data berhasil dihapus.');
     }
 
     private function validationRules(?Mahasiswa $mahasiswa = null): array
@@ -98,7 +106,7 @@ class MahasiswaController extends Controller
             'nim' => ['required', 'integer', 'min:1', $nimUnique],
             'prodi' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', $emailUnique],
-            'nohp' => ['required', 'integer', 'min:1', $nohpUnique],
+            'nohp' => ['required', 'string', 'regex:/^[0-9]+$/', 'max:20', $nohpUnique],
             'foto' => ['required', 'string', 'max:255'],
         ];
     }
