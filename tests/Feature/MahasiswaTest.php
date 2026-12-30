@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Mahasiswa;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -10,9 +11,16 @@ class MahasiswaTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->actingAs(User::factory()->create(['role' => 'admin']));
+    }
+
     public function test_mahasiswa_page_is_reachable(): void
     {
-        $this->get('/datamahasiswa')
+        $this->get(route('datamhs'))
             ->assertOk()
             ->assertSee('PBW TIA | Backend')
             ->assertSee('<title>PBW TIA | Backend</title>', false)

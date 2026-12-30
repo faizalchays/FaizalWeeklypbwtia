@@ -18,6 +18,10 @@
                         <a class="nav-link {{ request()->routeIs('datamhs') ? 'active' : '' }}" href="{{ route('datamhs') }}">Data Mahasiswa</a>
                     </li>
                 </ul>
+                <form method="POST" action="{{ route('logout') }}" class="ms-auto">
+                    @csrf
+                    <button type="submit" class="btn btn-outline-danger btn-sm">Logout</button>
+                </form>
             </div>
         </div>
     </div>
